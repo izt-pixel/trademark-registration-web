@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="商标注册助手 - 通过问答方式，逐步引导你完成中国大陆商标注册全流程">
+<title>商标注册助手 · 问答式全流程指引</title>
+<style>
+  /* ============ Design Tokens ============ */
+  :root{
+    --bg-0:#0a1430;
+    --bg-1:#0e1c44;
+    --bg-2:#122658;
+    --ink:#1c2440;
+    --ink-soft:#4a5570;
+    --ink-faint:#8a93ad;
+    --surface:#ffffff;
+    --line:#e6e9f2;
+    --primary:#1e50d8;
+    --primary-deep:#153a9e;
+    --primary-soft:#eaf0ff;
+    --gold:#d9a51b;
+    --gold-soft:#fdf3d7;
+    --success:#15803d;
+    --warn:#b45309;
+    --danger:#c0392b;
+    --radius-lg:26px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --shadow-1:0 1px 2px rgba(12,22,60,.06), 0 8px 24px rgba(12,22,60,.08);
+    --shadow-2:0 4px 10px rgba(12,22,60,.08), 0 24px 56px rgba(12,22,60,.16);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1200px 620px at 18% -10%,rgba(37,84,222,.34),transparent 60%),
+               radial-gradient(900px 540px at 92% 4%,rgba(217,165,27,.16),transparent 55%),
+               linear-gradient(180deg,var(--bg-0),var(--bg-1) 46%,var(--bg-2));
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    line-height:1.6;
+    letter-spacing:.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* subtle grid texture */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:56px 56px;
+  }
+  .wrap{width:min(680px,calc(100% - 40px));margin:0 auto;position:relative;z-index:1}
+
+  /* ============ Header ============ */
+  header{padding:34px 0 6px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand-mark{
+    width:46px;height:46px;border-radius:14px;flex:0 0 auto;
+    background:linear-gradient(160deg,#2b5cf0,#173aa0);
+    box-shadow:0 10px 26px rgba(30,80,216,.4), inset 0 1px 0 rgba(255,255,255,.35);
+    display:grid;place-items:center;
+  }
+  .brand-mark svg{width:26px;height:26px}
+  .brand-name{color:#fff;font-size:19px;font-weight:800;letter-spacing:.02em}
+  .brand-sub{color:rgba(255,255,255,.62);font-size:12.5px;font-weight:500;margin-top:1px}
+  .header-actions{margin-left:auto;display:flex;gap:8px}
+  .icon-btn{
+    width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.07);color:#fff;cursor:pointer;display:grid;place-items:center;
+    transition:background .18s var(--ease),transform .12s var(--ease);
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.16)}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn svg{width:19px;height:19px}
+
+  /* ============ Stage progress ============ */
+  .progress{padding:26px 0 0}
+  .progress-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .progress-text{color:rgba(255,255,255,.85);font-size:13px;font-weight:600}
+  .progress-text b{color:var(--gold);font-weight:800}
+  .progress-fine{color:rgba(255,255,255,.5);font-size:12px}
+  .steps{display:flex;align-items:flex-start;gap:0}
+  .step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative}
+  .step .dot{
+    width:26px;height:26px;border-radius:50%;flex:0 0 auto;
+    border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);
+    color:rgba(255,255,255,.55);font-size:11px;font-weight:800;
+    display:grid;place-items:center;position:relative;z-index:1;
+    transition:all .3s var(--ease);
+  }
+  .step .bar{position:absolute;top:13px;left:-50%;width:100%;height:2px;background:rgba(255,255,255,.14);z-index:0}
+  .step:first-child .bar{display:none}
+  .step.on .dot{background:var(--gold);border-color:var(--gold);color:#221a02;transform:scale(1.12)}
+  .step.on .bar{background:var(--gold)}
+  .step.passed .dot{border-color:var(--gold);color:var(--gold)}
+  .step.passed .bar{background:rgba(217,165,27,.55)}
+  .step .lbl{margin-top:8px;font-size:10.5px;color:rgba(255,255,255,.5);font-weight:600;white-space:nowrap}
+  .step.on .lbl{color:#fff}
+
+  /* ============ Card ============ */
+  .stage-card{position:relative}
+  .card{
+    background:var(--surface);border-radius:var(--radius-lg);padding:38px 40px 34px;
+    box-shadow:var(--shadow-2);margin-top:26px;
+    animation:cardIn .5s var(--ease) both;
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--primary);
+    background:var(--primary-soft);border-radius:999px;padding:6px 14px;margin-bottom:18px;
+  }
+  .kicker .num{width:18px;height:18px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:10.5px}
+  h1.q{font-size:clamp(23px,4.6vw,30px);font-weight:800;line-height:1.32;color:var(--ink);letter-spacing:-.01em}
+  .body{margin-top:14px;color:var(--ink-soft);font-size:15px}
+  .body p+p{margin-top:10px}
+  .body b{color:var(--ink)}
+  .body .hl{color:var(--primary);font-weight:700}
+  .body .gold{color:var(--gold);font-weight:700}
+  .tip{
+    margin-top:18px;background:var(--gold-soft);border-radius:var(--radius-md);
+    padding:14px 16px;font-size:13.5px;color:#6b4e06;line-height:1.7;
+    border-left:3px solid var(--gold);
+  }
+  .tip b{color:#5a4105}
+  .options{display:grid;gap:12px;margin-top:26px}
+  .opt{
+    width:100%;text-align:left;cursor:pointer;font:inherit;
+    display:flex;align-items:center;gap:16px;
+    background:#fff;border:1.5px solid var(--line);border-radius:var(--radius-md);
+    padding:16px 18px;color:var(--ink);font-size:15px;font-weight:600;
+    transition:border-color .18s var(--ease),transform .14s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease);
+  }
+  .opt .idx{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:800;
+    transition:all .18s var(--ease);
+  }
+  .opt .txt{flex:1}
+  .opt .sub{display:block;font-size:12.5px;color:var(--ink-faint);font-weight:500;margin-top:2px;line-height:1.5}
+  .opt .arr{color:var(--ink-faint);font-size:18px;transition:transform .18s var(--ease)}
+  .opt:hover{border-color:var(--primary);box-shadow:0 8px 22px rgba(30,80,216,.10);transform:translateY(-2px)}
+  .opt:hover .idx{background:var(--primary);color:#fff}
+  .opt:hover .arr{color:var(--primary);transform:translateX(3px)}
+  .opt:active{transform:scale(.985)}
+  .opt:focus-visible{outline:3px solid rgba(30,80,216,.4);outline-offset:2px}
+
+  .btn-row{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+  .btn{
+    font:inherit;cursor:pointer;border-radius:var(--radius-md);
+    padding:14px 22px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:9px;
+    transition:transform .13s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease),border-color .18s var(--ease);
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(160deg,#2b5cf0,#173aa0);color:#fff;border:1px solid transparent;box-shadow:0 10px 24px rgba(30,80,216,.32)}
+  .btn-primary:hover{box-shadow:0 14px 30px rgba(30,80,216,.42)}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--ink-faint);color:var(--ink)}
+
+  /* ============ Summary ============ */
+  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+  .sum-item{background:#f7f9ff;border:1px solid var(--line);border-radius:var(--radius-md);padding:15px 16px}
+  .sum-item .k{font-size:12px;color:var(--ink-faint);font-weight:700;letter-spacing:.04em;margin-bottom:5px}
+  .sum-item .v{font-size:14.5px;color:var(--ink);font-weight:700;line-height:1.5}
+  .sum-note{margin-top:16px;font-size:13px;color:var(--ink-soft);line-height:1.8}
+  .badge{display:inline-block;background:var(--gold-soft);color:#6b4e06;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;margin-right:6px;margin-top:6px}
+
+  /* ============ Footer ============ */
+  footer{padding:30px 0 42px;text-align:center;color:rgba(255,255,255,.4);font-size:12px;line-height:1.9;margin-top:auto}
+  footer a{color:rgba(255,255,255,.62);text-decoration:none}
+  footer a:hover{color:#fff}
+  .disclaimer{max-width:560px;margin:12px auto 0;color:rgba(255,255,255,.34);font-size:11.5px}
+
+  /* ============ Stage overview drawer ============ */
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:min(360px,88vw);z-index:50;
+    background:#0c1738;color:#fff;transform:translateX(105%);transition:transform .32s var(--ease);
+    box-shadow:-30px 0 80px rgba(0,0,0,.4);display:flex;flex-direction:column;
+  }
+  .drawer.open{transform:none}
+  .drawer-head{padding:22px 24px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between}
+  .drawer-head h2{font-size:16px;font-weight:800}
+  .drawer-body{padding:14px 24px 30px;overflow-y:auto;flex:1}
+  .ov-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .ov-item:last-child{border-bottom:none}
+  .ov-item .n{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(255,255,255,.08);color:var(--gold);font-size:12px;font-weight:800;
+  }
+  .ov-item .t{font-size:14px;font-weight:700}
+  .ov-item .d{font-size:12.5px;color:rgba(255,255,255,.55);line-height:1.6;margin-top:3px}
+  .ov-item.cur .n{background:var(--gold);color:#221a02}
+  .backdrop{position:fixed;inset:0;background:rgba(6,10,28,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+  .backdrop.show{opacity:1;pointer-events:auto}
+
+  /* ============ Tweaks panel ============ */
+  .tweaks{
+    position:fixed;right:18px;bottom:18px;z-index:60;background:#fff;border-radius:var(--radius-md);
+    box-shadow:var(--shadow-2);width:220px;padding:18px;transform:translateY(8px);opacity:0;pointer-events:none;
+    transition:all .2s var(--ease);
+  }
+  .tweaks.open{transform:none;opacity:1;pointer-events:auto}
+  .tweaks h3{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .tweaks label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-soft);font-weight:600;margin-bottom:10px;gap:10px}
+  .seg{display:flex;background:#eef1f8;border-radius:10px;padding:3px}
+  .seg button{flex:1;border:none;background:transparent;font:inherit;font-size:12px;font-weight:700;color:var(--ink-soft);padding:6px 8px;border-radius:8px;cursor:pointer;transition:all .15s}
+  .seg button.on{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(12,22,60,.12)}
+
+  /* ============ Responsive ============ */
+  @media (max-width:560px){
+    .card{padding:28px 22px 26px;border-radius:22px}
+    .wrap{width:min(100% - 28px,680px)}
+    .step .lbl{display:none}
+    .sum-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/>
+          <path d="M9.2 12l2 2 3.6-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">商标注册助手</div>
+        <div class="brand-sub">问答式 · 中国大陆商标注册全流程指引</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnOverview" title="查看全流程" aria-label="查看全流程">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </button>
+        <button class="icon-btn" id="btnTweaks" title="外观设置" aria-label="外观设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="progress">
+      <div class="progress-label">
+        <span class="progress-text" id="progressText">第 <b>0</b> 阶段 / 共 9 阶段</span>
+        <span class="progress-fine" id="progressFine">需求确认</span>
+      </div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stage-card">
+    <section class="card" id="card" aria-live="polite"></section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    本工具仅提供一般性流程指引，不构成法律意见。<br>
+    官方渠道：<a href="https://sbj.cnipa.gov.cn/" target="_blank" rel="noopener">国家知识产权局·中国商标网</a>　|　
+    <a href="https://www.cnipa.gov.cn/" target="_blank" rel="noopener">国家知识产权局官网</a>
+    <div class="disclaimer">涉及费用、期限、类别等请以官方最新公布为准。注册存在驳回、异议等风险，复杂情况建议委托正规代理机构。</div>
+  </div>
+</footer>
+
+<!-- Stage overview drawer -->
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="全流程概览">
+  <div class="drawer-head">
+    <h2>注册全流程概览</h2>
+    <button class="icon-btn" id="btnCloseDrawer" style="border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.07)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- Tweaks -->
+<div class="tweaks" id="tweaks">
+  <h3>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    外观设置
+  </h3>
+  <label>页面主题
+    <span class="seg" id="segTheme">
+      <button data-v="deep">深蓝</button>
+      <button data-v="light">浅色</button>
+    </span>
+  </label>
+  <label>字号
+    <span class="seg" id="segFont">
+      <button data-v="m">标准</button>
+      <button data-v="l">大号</button>
+    </span>
+  </label>
+  <label>动画
+    <span class="seg" id="segMotion">
+      <button data-v="on">开启</button>
+      <button data-v="off">关闭</button>
+    </span>
+  </label>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   商标注册助手 · 问答式流程状态机
+   内容依据《商标注册助手》Agent 全流程 0-9 阶段编写
+   ============================================================ */
+
+/* ---------- 全流程阶段定义（概览抽屉用） ---------- */
+const STAGES = [
+  {n:0, t:"需求确认",   d:"确认商标类型（文字/图形/组合/声音）与申请主体（企业/个人/个体户）。"},
+  {n:1, t:"商标检索",   d:"查询是否与在先商标相同或近似，降低驳回风险。"},
+  {n:2, t:"确定类别",   d:"根据业务选择尼斯分类（45 类）中的主类别与防御类别。"},
+  {n:3, t:"准备材料",   d:"申请书、商标图样、主体资格证明、授权委托书（如有代理）。"},
+  {n:4, t:"提交申请",   d:"线上/线下提交，缴纳官方规费，获得申请号。"},
+  {n:5, t:"形式审查",   d:"约 1 个月，审查书式/图样/主体资格，可能受理、补正或不予受理。"},
+  {n:6, t:"实质审查",   d:"约 6–9 个月，审查禁用条款与近似，可能初步审定或驳回。"},
+  {n:7, t:"初审公告",   d:"3 个月公告期，他人可提异议，需积极应对。"},
+  {n:8, t:"注册领证",   d:"公告期满无异议即核准注册，领取商标注册证，有效期 10 年。"},
+  {n:9, t:"后续维护",   d:"连续 3 年不使用可能被撤销；期满前 12 个月内可续展。"}
+];
+
+/* ---------- 问答流程（状态机） ---------- */
+const FLOW = {
+
+  /* ===== 阶段 0：需求确认 ===== */
+  welcome:{
+    stage:0, kicker:"阶段 0 · 需求确认",
+    q:"欢迎来到商标注册助手",
+    body:`<p>我会通过<b>一问一答</b>的方式，带你走完中国大陆商标注册的整个流程（共 9 个阶段）。</p>
+         <p>每步只需要回答一个问题，选好即可继续；随时可以点右上角查看全流程概览。</p>`,
+    options:[{label:"开始注册流程", sub:"从商标类型与申请主体确认开始", next:"type"}]
+  },
+  type:{
+    stage:0, kicker:"阶段 0 · 需求确认",
+    q:"你想注册什么类型的商标？",
+    body:`<p>不同类型决定后续的<b>图样与申请文件</b>要求。</p>`,
+    options:[
+      {label:"文字商标", sub:"纯名称 / 字号，如“稻香村”", next:"applicant"},
+      {label:"图形商标", sub:"LOGO、图标，不含文字", next:"applicant"},
+      {label:"组合商标", sub:"文字 + 图形一起注册", next:"applicant"},
+      {label:"声音等其他商标", sub:"声音、三维标志等特殊类型", next:"applicant"}
+    ]
+  },
+  applicant:{
+    stage:0, kicker:"阶段 0 · 需求确认",
+    q:"以什么主体身份申请？",
+    body:`<p>主体类型决定需要准备的<b>资格证明文件</b>（后面材料阶段会用到）。</p>`,
+    options:[
+      {label:"企业 / 公司", sub:"需营业执照，经营范围应涵盖所申请的商品或服务", next:"name"},
+      {label:"个体工商户", sub:"需个体工商户营业执照，注册人名义须与执照一致", next:"name"},
+      {label:"个人（自然人）", sub:"需身份证 + 个体工商户执照（个人通常不能以纯个人名义注册）", next:"name"}
+    ]
+  },
+  name:{
+    stage:0, kicker:"阶段 0 · 需求确认",
+    q:"你已经想好商标名称或设计稿了吗？",
+    body:`<p>无论是否已想好都没关系，下一步我会带你先做<b>商标检索</b>，避免「起了名字却发现已被注册」。</p>`,
+    options:[
+      {label:"已想好名称 / 已有设计稿", sub:"直接进入检索阶段", next:"search_intro"},
+      {label:"还没有", sub:"可以先了解检索思路与命名建议", next:"search_intro"}
+    ]
+  },
+
+  /* ===== 阶段 1：商标检索 ===== */
+  search_intro:{
+    stage:1, kicker:"阶段 1 · 商标检索",
+    q:"为什么必须先做商标检索？",
+    body:`<p>检索能判断你的商标是否与<b class="hl">在先注册 / 在审商标</b>构成相同或近似，是降低驳回风险、避免白花钱的关键一步。</p>
+         <div class="tip"><b>官方免费查询渠道：</b>国家知识产权局「中国商标网」→ 商标综合查询，输入名称即可检索。</div>`,
+    options:[
+      {label:"我已经查过了", sub:"跳到类别选择", next:"category"},
+      {label:"还没查 / 不太会查", sub:"看看怎么查与判断近似", next:"how_search"}
+    ]
+  },
+  how_search:{
+    stage:1, kicker:"阶段 1 · 商标检索",
+    q:"如何自己完成一次检索？",
+    body:`<p>① 打开<a class="hl" href="https://sbj.cnipa.gov.cn/" target="_blank" rel="noopener">中国商标网</a> →「商标综合查询」；</p>
+         <p>② 输入拟注册的名称，按<b>文字</b>与<b>图形</b>分别查询；</p>
+         <p>③ 重点看<b>相同名称</b>以及<b>读音、字形近似</b>的在先商标；</p>
+         <div class="tip">近似判断有一定专业性，若检索结果复杂或拿不准，建议委托代理机构出<b>专业检索报告</b>。检索仅供参考，不构成成功率保证。</div>`,
+    options:[
+      {label:"了解了，继续选商标类别", sub:"进入阶段 2", next:"category"}
+    ]
+  },
+
+  /* ===== 阶段 2：确定类别 ===== */
+  category:{
+    stage:2, kicker:"阶段 2 · 确定商标类别",
+    q:"你的业务属于哪个行业？",
+    body:`<p>商标按<b class="hl">尼斯分类共 45 类</b>（1–34 类为商品，35–45 类为服务）。选对类别才能保护到你的业务。</p>`,
+    options:[
+      {label:"餐饮 / 食品饮料", sub:"餐厅、奶茶、烘焙、零食等", next:"cat_advice", rec:"cat_food"},
+      {label:"服装鞋帽 / 日用", sub:"服装、鞋、箱包、饰品等", next:"cat_advice", rec:"cat_cloth"},
+      {label:"互联网 / 软件 / 电商", sub:"App、网站、软件、网店等", next:"cat_advice", rec:"cat_tech"},
+      {label:"美妆 / 医疗健康", sub:"化妆品、护肤品、药品、诊所等", next:"cat_advice", rec:"cat_beauty"},
+      {label:"教育培训 / 文化", sub:"培训、出版、文娱活动等", next:"cat_advice", rec:"cat_edu"},
+      {label:"其他行业", sub:"选择后可按业务描述进一步判断", next:"cat_advice", rec:"cat_other"}
+    ]
+  },
+  cat_advice:{
+    stage:2, kicker:"阶段 2 · 确定商标类别",
+    q:"根据你的行业，建议注册这些类别",
+    body:"",   /* 由 JS 按 rec 动态填充 */
+    options:[
+      {label:"记下推荐类别，进入材料准备", sub:"阶段 3", next:"materials"}
+    ]
+  },
+  CAT_ADVICE:{
+    cat_food:"<p><b>核心类别：</b>第 <span class='badge'>43 类</span> 餐饮住宿服务（餐厅、咖啡馆、茶馆等）。</p><p><b>建议搭配：</b>第 <span class='badge'>35 类</span> 广告销售（店铺招牌、加盟、线上推广）；预包装食品可加 <span class='badge'>29/30/32 类</span>。</p>",
+    cat_cloth:"<p><b>核心类别：</b>第 <span class='badge'>25 类</span> 服装鞋帽（服装、鞋、帽、围巾等）。</p><p><b>建议搭配：</b>第 <span class='badge'>35 类</span> 销售服务；箱包可加 <span class='badge'>18 类</span>，饰品可加 <span class='badge'>14 类</span>。</p>",
+    cat_tech:"<p><b>核心类别：</b>第 <span class='badge'>9 类</span> 科学仪器（App、软件、硬件）、第 <span class='badge'>42 类</span> 技术服务（软件开发、云服务）。</p><p><b>建议搭配：</b>第 <span class='badge'>35 类</span> 线上销售与推广，第 <span class='badge'>38 类</span> 通信服务。</p>",
+    cat_beauty:"<p><b>核心类别：</b>第 <span class='badge'>3 类</span> 日化用品（化妆品、洗护）、第 <span class='badge'>44 类</span> 医疗服务（美容、诊所）。</p><p><b>建议搭配：</b>第 <span class='badge'>35 类</span> 销售服务；药品可加 <span class='badge'>5 类</span>。</p>",
+    cat_edu:"<p><b>核心类别：</b>第 <span class='badge'>41 类</span> 教育培训（培训、组织文娱活动）。</p><p><b>建议搭配：</b>第 <span class='badge'>35 类</span> 广告与推广，第 <span class='badge'>16 类</span> 出版印刷品。</p>",
+    cat_other:"<p><b>通用思路：</b>① 先确定与业务<b>直接相关</b>的主类别；② 再考虑<b>关联/未来延伸</b>的防御类别。</p><div class='tip'>常见误区：<b>只注册一个类别往往不够</b>。同一类别内还要挑选具体的<b>商品/服务项目</b>（每类默认含 10 个项目，超项另计费）。拿不准时可在<b>中国商标网</b>查看《类似商品和服务区分表》或咨询代理机构。</div>"
+  },
+
+  /* ===== 阶段 3：准备材料 ===== */
+  materials:{
+    stage:3, kicker:"阶段 3 · 准备申请材料",
+    q:"按你的主体身份，需要准备这些材料",
+    body:"",
+    options:[
+      {label:"材料都齐了 / 了解了", sub:"进入提交申请", next:"file_intro"}
+    ]
+  },
+
+  /* ===== 阶段 4：提交申请 ===== */
+  file_intro:{
+    stage:4, kicker:"阶段 4 · 提交申请",
+    q:"你打算怎么办理申请？",
+    body:`<p>三种途径都可以，选择适合你的即可。</p>`,
+    options:[
+      {label:"自行线上提交", sub:"登录「商标网上服务系统」在线办理", next:"fee"},
+      {label:"线下窗口提交", sub:"到商标局或地方受理窗口办理", next:"fee"},
+      {label:"委托代理机构", sub:"省心，由代理人办理", next:"fee"}
+    ]
+  },
+  fee:{
+    stage:4, kicker:"阶段 4 · 提交申请",
+    q:"提交后你会获得申请号",
+    body:`<p>提交成功后获得<b class="hl">申请号</b>，凭申请号可在官方系统随时查询进度。</p>
+         <div class="tip"><b>费用参考：</b>官方规费约 ¥300/类（每类含 10 个商品项目，超出每项加收约 ¥30）。<b>标准可能调整，以国家知识产权局官网公布为准。</b>委托代理另收服务费。</div>`,
+    options:[
+      {label:"提交完成 / 准备提交", sub:"进入形式审查阶段", next:"formal"}
+    ]
+  },
+
+  /* ===== 阶段 5：形式审查 ===== */
+  formal:{
+    stage:5, kicker:"阶段 5 · 形式审查",
+    q:"形式审查大约需要 1 个月",
+    body:`<p>审查你的<b>申请书式、商标图样、主体资格</b>等是否符合要求。</p>
+         <p>可能的结果：<b class="hl">受理</b> → 进入实质审查；<b class="gold">补正</b> → 限期修改；<b>不予受理</b> → 需重新提交。</p>
+         <div class="tip">收到<b>补正通知</b>务必在期限内完成，逾期视为放弃申请。</div>`,
+    options:[
+      {label:"已受理 / 正在等待", sub:"进入实质审查阶段", next:"substance"},
+      {label:"收到补正通知", sub:"了解补正处理方式", next:"correct"}
+    ]
+  },
+  correct:{
+    stage:5, kicker:"阶段 5 · 形式审查 · 补正",
+    q:"收到补正通知怎么办？",
+    body:`<p>① 仔细阅读补正理由（常见为<b>图样不清晰、书式缺项、主体名称不一致</b>）；</p>
+         <p>② 在<b class="hl">规定期限内</b>通过官方系统提交修改或补充材料；</p>
+         <p>③ 补正合格后恢复审查流程。</p>`,
+    options:[
+      {label:"已补正 / 了解了", sub:"继续到实质审查", next:"substance"}
+    ]
+  },
+
+  /* ===== 阶段 6：实质审查 ===== */
+  substance:{
+    stage:6, kicker:"阶段 6 · 实质审查",
+    q:"实质审查大约需要 6–9 个月",
+    body:`<p>审查是否违反<b class="hl">禁用条款</b>、是否与在先商标<b class="hl">近似</b>等。结果可能是：</p>
+         <p>· <b class="hl">初步审定</b> → 进入公告期；</p>
+         <p>· <b class="gold">全部 / 部分驳回</b> → 可申请驳回复审。</p>`,
+    options:[
+      {label:"已初步审定", sub:"进入初审公告阶段", next:"publication"},
+      {label:"被驳回了", sub:"了解驳回复审流程", next:"reject"},
+      {label:"还在等待审查", sub:"可以先了解后续流程", next:"publication"}
+    ]
+  },
+  reject:{
+    stage:6, kicker:"阶段 6 · 实质审查 · 驳回复审",
+    q:"商标被驳回怎么办？",
+    body:`<p><b>不要灰心</b>，驳回不等于最终失败，可以在法定期限内申请<b class="hl">驳回复审</b>。</p>
+         <p>① 期限：收到驳回通知之日起 <b class="gold">15 日内</b>向商标评审机构申请复审；</p>
+         <p>② 准备：分析驳回理由，提交<b>复审申请书</b>与<b>理由证据</b>；</p>
+         <p>③ 若部分商品被驳回，可考虑<b>放弃部分项目</b>以争取其余项目注册成功。</p>
+         <div class="tip">驳回理由复杂时强烈建议委托<b>专业代理机构</b>撰写复审理由，成功率更高。</div>`,
+    options:[
+      {label:"已了解，继续看后续流程", sub:"阶段 7 初审公告", next:"publication"}
+    ]
+  },
+
+  /* ===== 阶段 7：初审公告 ===== */
+  publication:{
+    stage:7, kicker:"阶段 7 · 初审公告",
+    q:"初审通过后进入 3 个月公告期",
+    body:`<p>商标将在官方公告上公示 <b class="gold">3 个月</b>，期间任何在先权利人可提出<b class="hl">异议</b>。</p>
+         <p>若被异议，需在规定期限内<b>提交答辩</b>并说明理由；异议不成立的，商标继续注册流程。</p>`,
+    options:[
+      {label:"公告期满 / 已注册", sub:"进入领证与注册阶段", next:"grant"},
+      {label:"正在等待公告期结束", sub:"先了解注册领证", next:"grant"}
+    ]
+  },
+
+  /* ===== 阶段 8：注册领证 ===== */
+  grant:{
+    stage:8, kicker:"阶段 8 · 注册公告与领证",
+    q:"恭喜！商标即将注册成功 🎉",
+    body:`<p>公告期满无异议（或异议不成立）即<b class="hl">核准注册</b>，可领取（电子）<b class="hl">商标注册证</b>。</p>
+         <p>商标专用权自<b>核准注册之日</b>起计算，有效期 <b class="gold">10 年</b>。</p>`,
+    options:[
+      {label:"太棒了，接下来怎么维护？", sub:"阶段 9 后续维护", next:"maintain"}
+    ]
+  },
+
+  /* ===== 阶段 9：后续维护 ===== */
+  maintain:{
+    stage:9, kicker:"阶段 9 · 后续维护",
+    q:"注册成功后要注意这几件事",
+    body:`<p>· <b class="hl">使用义务：</b>连续 <b class="gold">3 年不使用</b>，可能被他人申请撤销；</p>
+         <p>· <b class="hl">续展：</b>有效期 10 年，期满前 <b class="gold">12 个月内</b>可续展，宽展期 6 个月；</p>
+         <p>· 其他：<b>变更</b>名义/地址、<b>转让</b>、<b>许可备案</b>等事项需依法办理。</p>`,
+    options:[
+      {label:"这些我知道了，查看注册总结", sub:"生成你的注册路径总结", next:"summary"}
+    ]
+  },
+
+  /* ===== 完成总结 ===== */
+  summary:{
+    stage:9, kicker:"完成 · 注册总结",
+    q:"你的商标注册路径已梳理完成",
+    body:"",
+    options:[
+      {label:"重新开始", sub:"为他人或再次模拟一遍", next:"restart"},
+      {label:"查看全流程概览", sub:"回顾 10 个阶段", next:"overview"}
+    ]
+  }
+};
+
+/* ---------- 记录用户的关键选择 ---------- */
+const ANSWERS = {};
+
+/* ---------- 渲染当前节点 ---------- */
+const card = document.getElementById("card");
+let historyStack = [];
+let currentNode = "welcome";
+
+function answerKey(rec){
+  switch(rec){
+    case "cat_food": ANSWERS.category="餐饮 / 食品饮料"; break;
+    case "cat_cloth": ANSWERS.category="服装鞋帽 / 日用"; break;
+    case "cat_tech": ANSWERS.category="互联网 / 软件 / 电商"; break;
+    case "cat_beauty": ANSWERS.category="美妆 / 医疗健康"; break;
+    case "cat_edu": ANSWERS.category="教育培训 / 文化"; break;
+    default: ANSWERS.category="其他";
+  }
+}
+
+function render(stepId, forward){
+  const s = FLOW[stepId];
+  if(!s) return;
+  currentNode = stepId;
+
+  /* 动态 body */
+  let body = s.body || "";
+  if(stepId === "cat_advice"){
+    const rec = ANSWERS.industryKey || "cat_other";
+    body = FLOW.CAT_ADVICE[rec] || FLOW.CAT_ADVICE.cat_other;
+  }
+  if(stepId === "materials"){
+    const app = ANSWERS.applicant || "企业 / 公司";
+    body = `<p>依据你的主体（<b>${app}</b>）需要：</p>
+      <p>· <b>商标注册申请书</b>（官方表格）；</p>
+      <p>· <b>商标图样</b>（清晰，符合规格，黑白或指定颜色）；</p>
+      <p>· <b>主体资格证明</b>：${app === "企业 / 公司" ? "营业执照副本复印件（加盖公章）" : app === "个体工商户" ? "个体工商户营业执照复印件" : "身份证复印件 + 个体工商户营业执照"}；</p>
+      <p>· 委托代理的需<b>授权委托书</b>（在线电子委托）。</p>
+      <div class="tip">材料务必准确、图样清晰，否则可能被要求<b>补正</b>，耽误时间。</div>`;
+  }
+  if(stepId === "summary"){
+    const steps = Object.keys(ANSWERS);
+    body = `<div class="sum-grid">
+      ${steps.includes("type") ? `<div class="sum-item"><div class="k">商标类型</div><div class="v">${ANSWERS.type}</div></div>` : ""}
+      ${steps.includes("applicant") ? `<div class="sum-item"><div class="k">申请主体</div><div class="v">${ANSWERS.applicant}</div></div>` : ""}
+      ${steps.includes("category") ? `<div class="sum-item"><div class="k">建议类别</div><div class="v">${ANSWERS.category}</div></div>` : ""}
+    </div>
+    <p class="sum-note">你已经了解从 <b>检索 → 类别 → 材料 → 提交 → 审查 → 公告 → 领证 → 维护</b> 的全部流程。接下来只需按各阶段实际操作即可，办理中可随时回来重新走一遍。</p>`;
+  }
+
+  card.style.animation = "none";
+  void card.offsetWidth;
+  card.style.animation = "cardIn .5s var(--ease) both";
+
+  card.innerHTML = `
+    <div class="kicker"><span class="num">${s.stage}</span>${s.kicker.replace(/^阶段 \d · /,"")}</div>
+    <h1 class="q">${s.q}</h1>
+    <div class="body">${body}</div>
+    <div class="options">
+      ${s.options.map((o,i)=>`
+        <button class="opt" data-next="${o.next}" data-rec="${o.rec||""}" ${o.sub ? `data-sub="${o.sub}"` : ""}>
+          <span class="idx">${String(i+1).padStart(2,"0")}</span>
+          <span class="txt">${o.label}${o.sub?`<span class="sub">${o.sub}</span>`:""}</span>
+          <span class="arr">→</span>
+        </button>`).join("")}
+    </div>
+    ${historyStack.length ? `<div class="btn-row"><button class="btn btn-ghost" id="btnBack">← 上一步</button></div>` : ""}
+  `;
+
+  /* 事件绑定 */
+  card.querySelectorAll(".opt").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const rec = b.dataset.rec;
+      if(rec){ ANSWERS.industryKey = rec; answerKey(rec); }
+      const qlabel = b.querySelector(".txt").childNodes[0].textContent.trim();
+      if(stepId==="type") ANSWERS.type = qlabel;
+      if(stepId==="applicant") ANSWERS.applicant = qlabel;
+      if(stepId==="name") ANSWERS.name = qlabel;
+      if(stepId==="file_intro") ANSWERS.method = qlabel;
+      const next = b.dataset.next;
+      if(next==="restart"){ ANSWERS_clear(); return; }
+      if(next==="overview"){ openDrawer(); return; }
+      historyStack.push(stepId);
+      render(next, true);
+      updateProgress();
+    });
+  });
+  const btnBack = document.getElementById("btnBack");
+  if(btnBack) btnBack.addEventListener("click",()=>{
+    const prev = historyStack.pop();
+    if(prev) render(prev, false);
+    updateProgress();
+  });
+
+  updateProgress();
+}
+
+function ANSWERS_clear(){
+  for(const k in ANSWERS) delete ANSWERS[k];
+  historyStack = [];
+  render("welcome", true);
+}
+
+/* ---------- 进度条 ---------- */
+function updateProgress(){
+  const s = FLOW[currentNode];
+  const stage = s ? s.stage : 0;
+  const fine = STAGES[stage] ? STAGES[stage].t : "";
+  document.getElementById("progressText").innerHTML = `第 <b>${stage}</b> 阶段 / 共 9 阶段`;
+  document.getElementById("progressFine").textContent = fine;
+  const steps = document.getElementById("steps");
+  steps.innerHTML = STAGES.map(st=>`
+    <div class="step ${st.n===stage?"on":st.n<stage?"passed":""}">
+      <div class="bar"></div><div class="dot">${st.n<stage?"✓":st.n}</div>
+      <div class="lbl">${st.t}</div>
+    </div>`).join("");
+}
+
+/* ---------- 概览抽屉 ---------- */
+const drawer = document.getElementById("drawer");
+const backdrop = document.getElementById("backdrop");
+function openDrawer(){
+  const stage = FLOW[currentNode].stage;
+  document.getElementById("drawerBody").innerHTML = STAGES.map(st=>`
+    <div class="ov-item ${st.n===stage?"cur":""}">
+      <div class="n">${st.n}</div>
+      <div><div class="t">${st.t}</div><div class="d">${st.d}</div></div>
+    </div>`).join("");
+  drawer.classList.add("open");
+  backdrop.classList.add("show");
+}
+function closeDrawer(){ drawer.classList.remove("open"); backdrop.classList.remove("show"); }
+document.getElementById("btnOverview").addEventListener("click", openDrawer);
+document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+backdrop.addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDrawer(); });
+
+/* ---------- 外观设置（Tweaks） ---------- */
+const tweaks = document.getElementById("tweaks");
+document.getElementById("btnTweaks").addEventListener("click", e=>{
+  e.stopPropagation(); tweaks.classList.toggle("open");
+});
+document.addEventListener("click", e=>{
+  if(!tweaks.contains(e.target) && !document.getElementById("btnTweaks").contains(e.target)) tweaks.classList.remove("open");
+});
+function bindSeg(segId, fn){
+  const seg = document.getElementById(segId);
+  seg.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on"); fn(b.dataset.v);
+    });
+  });
+}
+bindSeg("segTheme", v=>{
+  const r = document.documentElement.style;
+  if(v==="light"){
+    r.setProperty("--bg-0","#eef2fb"); r.setProperty("--bg-1","#e6ecf9"); r.setProperty("--bg-2","#dde6f8");
+    document.body.style.color = "#1c2440";
+  }else{
+    r.setProperty("--bg-0","#0a1430"); r.setProperty("--bg-1","#0e1c44"); r.setProperty("--bg-2","#122658");
+    document.body.style.color = "";
+  }
+});
+bindSeg("segFont", v=>{ document.documentElement.style.fontSize = v==="l" ? "17px" : "16px"; });
+bindSeg("segMotion", v=>{
+  const st = document.createElement("style");
+  st.id = "motionOff";
+  document.getElementById("motionOff")?.remove();
+  if(v==="off"){ st.textContent = "*{animation:none!important;transition:none!important}"; document.head.appendChild(st); }
+});
+
+/* ---------- 启动 ---------- */
+render("welcome", true);
+</script>
+</body>
+</html>
