@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="商标注册助手 - 通过问答方式，逐步引导你完成中国大陆商标注册全流程">
 <title>商标注册助手 · 问答式全流程指引</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231e50d8'/%3E%3Cpath d='M12 4l5 2.1v4.3c0 3.2-2.2 5.6-5 6.6-2.8-1-5-3.4-5-6.6V6.1L12 4z' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
 <style>
   /* ============ Design Tokens ============ */
   :root{
@@ -77,6 +78,16 @@
   .icon-btn:hover{background:rgba(255,255,255,.16)}
   .icon-btn:active{transform:scale(.94)}
   .icon-btn svg{width:19px;height:19px}
+  .collect-link{
+    display:inline-flex;align-items:center;gap:7px;
+    font:inherit;font-size:13px;font-weight:700;color:#fff;text-decoration:none;
+    background:linear-gradient(160deg,#2b5cf0,#173aa0);border:1px solid rgba(255,255,255,.2);
+    border-radius:12px;padding:0 14px;height:40px;
+    box-shadow:0 8px 20px rgba(30,80,216,.4);transition:transform .13s var(--ease),box-shadow .18s var(--ease);
+  }
+  .collect-link:hover{box-shadow:0 12px 26px rgba(30,80,216,.55);transform:translateY(-1px)}
+  .collect-link:active{transform:scale(.96)}
+  .collect-link svg{width:16px;height:16px}
 
   /* ============ Stage progress ============ */
   .progress{padding:26px 0 0}
@@ -239,6 +250,10 @@
         <div class="brand-sub">问答式 · 中国大陆商标注册全流程指引</div>
       </div>
       <div class="header-actions">
+        <a class="collect-link" href="collector.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8M8 13h5"/></svg>
+          材料收集
+        </a>
         <button class="icon-btn" id="btnOverview" title="查看全流程" aria-label="查看全流程">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         </button>
@@ -339,7 +354,8 @@ const FLOW = {
     stage:0, kicker:"阶段 0 · 需求确认",
     q:"欢迎来到商标注册助手",
     body:`<p>我会通过<b>一问一答</b>的方式，带你走完中国大陆商标注册的整个流程（共 9 个阶段）。</p>
-         <p>每步只需要回答一个问题，选好即可继续；随时可以点右上角查看全流程概览。</p>`,
+         <p>每步只需要回答一个问题，选好即可继续；随时可以点右上角查看全流程概览。</p>
+         <p>💡 想直接收集材料并生成申请材料包？请进入<a class="hl" href="collector.html"><b>对话式材料收集</b></a>。</p>`,
     options:[{label:"开始注册流程", sub:"从商标类型与申请主体确认开始", next:"type"}]
   },
   type:{

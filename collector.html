@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="商标注册助手 · 对话式材料收集：在对话中逐项提交材料，自动生成可提交的申请材料包">
+<title>商标注册助手 · 材料收集对话</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231e50d8'/%3E%3Cpath d='M12 4l5 2.1v4.3c0 3.2-2.2 5.6-5 6.6-2.8-1-5-3.4-5-6.6V6.1L12 4z' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+  /* ============ Design Tokens（与主页一致） ============ */
+  :root{
+    --bg-0:#0a1430;--bg-1:#0e1c44;--bg-2:#122658;
+    --ink:#1c2440;--ink-soft:#4a5570;--ink-faint:#8a93ad;
+    --surface:#fff;--line:#e6e9f2;
+    --primary:#1e50d8;--primary-deep:#153a9e;--primary-soft:#eaf0ff;
+    --gold:#d9a51b;--gold-soft:#fdf3d7;
+    --danger:#c0392b;
+    --radius-lg:24px;--radius-md:14px;--radius-sm:10px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+    color:var(--ink);
+    background:radial-gradient(1100px 560px at 18% -10%,rgba(37,84,222,.32),transparent 60%),
+               radial-gradient(800px 500px at 92% 4%,rgba(217,165,27,.14),transparent 55%),
+               linear-gradient(180deg,var(--bg-0),var(--bg-1) 46%,var(--bg-2));
+    background-attachment:fixed;
+    height:100vh;display:flex;flex-direction:column;
+    line-height:1.6;letter-spacing:.01em;-webkit-font-smoothing:antialiased;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:56px 56px;}
+  .wrap{width:min(760px,calc(100% - 32px));margin:0 auto;position:relative;z-index:1}
+
+  /* ============ Header ============ */
+  header{padding:18px 0 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:42px;height:42px;border-radius:13px;flex:0 0 auto;background:linear-gradient(160deg,#2b5cf0,#173aa0);
+    box-shadow:0 8px 22px rgba(30,80,216,.4),inset 0 1px 0 rgba(255,255,255,.35);display:grid;place-items:center}
+  .brand-mark svg{width:24px;height:24px}
+  .brand-name{color:#fff;font-size:17px;font-weight:800}
+  .brand-sub{color:rgba(255,255,255,.6);font-size:12px;margin-top:1px}
+  .header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .pill{color:#fff;font-size:12px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);
+    padding:7px 13px;border-radius:999px;white-space:nowrap}
+  .pill b{color:var(--gold)}
+  .back-link{color:rgba(255,255,255,.7);font-size:12.5px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .back-link:hover{color:#fff}
+
+  /* ============ Chat area ============ */
+  .chat-wrap{flex:1;min-height:0;display:flex;flex-direction:column}
+  .chat-wrap .wrap{flex:1;min-height:0;display:flex;flex-direction:column}
+  .chat{flex:1;min-height:0;overflow-y:auto;padding:22px 0 10px}
+  .chat::-webkit-scrollbar{width:6px}
+  .chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+  .msg{display:flex;gap:10px;margin-bottom:16px;align-items:flex-end;animation:pop .3s var(--ease) both}
+  @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .avatar{flex:0 0 auto;width:32px;height:32px;border-radius:10px;background:linear-gradient(160deg,#2b5cf0,#173aa0);
+    display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;box-shadow:0 4px 12px rgba(30,80,216,.35)}
+  .bubble{max-width:82%;padding:12px 16px;border-radius:18px;font-size:14.5px;line-height:1.75;
+    box-shadow:0 4px 16px rgba(12,22,60,.10)}
+  .msg.ai .bubble{background:#fff;border-bottom-left-radius:6px;color:var(--ink)}
+  .msg.me{flex-direction:row-reverse}
+  .msg.me .bubble{background:linear-gradient(160deg,#2b5cf0,#1740ad);color:#fff;border-bottom-right-radius:6px}
+  .msg .bubble b{color:inherit}
+  .msg.me .bubble .sub{display:block;font-size:12px;opacity:.82;margin-top:2px}
+  .bubble ul{padding-left:18px;margin:6px 0}
+  .bubble .tip{background:var(--gold-soft);color:#6b4e06;border-radius:10px;padding:9px 12px;font-size:13px;margin-top:8px}
+  .bubble .tip b{color:#5a4105}
+  .logo-thumb{display:block;margin-top:8px;max-width:150px;max-height:150px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35)}
+  .msg.sys{justify-content:center}
+  .msg.sys .bubble{max-width:88%;background:rgba(12,22,60,.45);color:rgba(255,255,255,.85);font-size:12.5px;border-radius:12px;text-align:center;box-shadow:none}
+  .msg.sys.err .bubble{background:rgba(192,57,43,.28);color:#ffd7d2}
+  .msg.actions{flex-direction:column;align-items:stretch}
+  .msg.actions .bubble{max-width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+  .msg.actions .act-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .mini-btn{font:inherit;cursor:pointer;border-radius:12px;padding:11px 16px;font-size:13.5px;font-weight:700;
+    background:#fff;color:var(--primary-deep);border:1px solid var(--line);transition:all .15s var(--ease)}
+  .mini-btn:hover{border-color:var(--primary);transform:translateY(-1px);box-shadow:0 6px 16px rgba(30,80,216,.14)}
+  .mini-btn.primary{background:linear-gradient(160deg,#2b5cf0,#173aa0);color:#fff;border:none}
+  .mini-btn.primary:hover{box-shadow:0 10px 22px rgba(30,80,216,.4)}
+  .mini-btn.ghost{background:transparent;color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.22)}
+  .mini-btn.ghost:hover{border-color:#fff;color:#fff}
+
+  /* ============ Input dock ============ */
+  .dock{background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:12px 0;backdrop-filter:blur(10px)}
+  .dock-inner{display:flex;gap:10px;align-items:center}
+  .dock input[type=text],.dock input[type=tel],.dock textarea{
+    flex:1;font:inherit;font-size:14.5px;padding:13px 15px;border-radius:var(--radius-md);
+    border:1.5px solid var(--line);color:var(--ink);outline:none;transition:border-color .15s;
+    background:#f8faff;resize:none}
+  .dock input:focus,.dock textarea:focus{border-color:var(--primary);background:#fff}
+  .send-btn{flex:0 0 auto;font:inherit;cursor:pointer;border:none;border-radius:var(--radius-md);
+    padding:13px 20px;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(160deg,#2b5cf0,#173aa0);
+    box-shadow:0 6px 16px rgba(30,80,216,.3);transition:transform .12s var(--ease)}
+  .send-btn:hover{box-shadow:0 10px 22px rgba(30,80,216,.4)}
+  .send-btn:active{transform:scale(.96)}
+  .send-btn:disabled{opacity:.5;cursor:not-allowed}
+  .back-btn{flex:0 0 auto;font:inherit;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);
+    border-radius:var(--radius-md);padding:13px 14px;font-size:13px;font-weight:700;transition:all .15s}
+  .back-btn:hover{border-color:var(--ink-faint);color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:#f8faff;color:var(--ink);
+    border-radius:999px;padding:11px 16px;font-size:13.5px;font-weight:700;transition:all .15s var(--ease)}
+  .chip:hover{border-color:var(--primary);transform:translateY(-1px)}
+  .chip.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 6px 14px rgba(30,80,216,.3)}
+  .chip .d{display:block;font-size:11px;font-weight:500;opacity:.75;margin-top:2px}
+  .chip.on .d{opacity:.9}
+  .chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:100%}
+  .chip-grid .chip{border-radius:12px;text-align:center;padding:11px 8px;font-size:13px}
+  .file-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;cursor:pointer;border:1.5px dashed var(--primary);
+    background:var(--primary-soft);color:var(--primary-deep);border-radius:var(--radius-md);padding:12px 16px;font-size:13.5px;font-weight:700}
+  .file-btn:hover{background:#dde8ff}
+  .hint{font-size:12px;color:var(--ink-faint);margin-top:6px}
+  .dock-actions{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+
+  /* ============ Modal ============ */
+  .modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.open{display:flex}
+  .modal .scrim{position:absolute;inset:0;background:rgba(6,10,28,.6);backdrop-filter:blur(3px)}
+  .modal-box{position:relative;background:#fff;border-radius:var(--radius-lg);max-width:640px;width:100%;max-height:86vh;
+    display:flex;flex-direction:column;box-shadow:0 40px 90px rgba(0,0,0,.4);animation:pop .3s var(--ease) both}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--line)}
+  .modal-head h2{font-size:16px;font-weight:800}
+  .modal-close{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    cursor:pointer;font-size:16px;display:grid;place-items:center}
+  .modal-close:hover{background:#f2f4fa}
+  .modal-body{overflow-y:auto;padding:22px 24px;flex:1}
+  .modal-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+  /* 预览材料包样式 */
+  .doc{font-size:13.5px;color:var(--ink)}
+  .doc h3{font-size:15px;font-weight:800;margin:18px 0 8px;color:var(--primary-deep)}
+  .doc h3:first-child{margin-top:0}
+  .doc .row{display:flex;border-bottom:1px dashed var(--line);padding:7px 0}
+  .doc .row .k{flex:0 0 118px;color:var(--ink-faint);font-size:12.5px;font-weight:600}
+  .doc .row .v{flex:1;font-weight:600}
+  .doc .logo{max-width:140px;max-height:140px;border:1px solid var(--line);border-radius:10px;margin-top:4px}
+  .doc .check{background:#f7f9ff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
+  .doc .check li{margin:4px 0 4px 18px;font-size:13px;color:var(--ink-soft)}
+  .badge{display:inline-block;background:var(--primary-soft);color:var(--primary);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;margin:2px 4px 2px 0}
+
+  footer{padding:14px 0 22px;text-align:center;color:rgba(255,255,255,.4);font-size:11.5px;line-height:1.8}
+  footer a{color:rgba(255,255,255,.6);text-decoration:none}
+
+  /* 打印 */
+  #printArea{display:none}
+  @media print{
+    body{background:#fff;height:auto}
+    body::before{display:none}
+    body > header, body > .chat-wrap, body > .dock, body > footer, body > .modal, .dock{display:none !important}
+    #printArea{display:block !important}
+  }
+
+  @media (max-width:560px){
+    .bubble{max-width:88%}
+    .chip-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+    .brand-sub{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/>
+          <path d="M9.2 12l2 2 3.6-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">商标注册助手 · 材料收集</div>
+        <div class="brand-sub">对话式提交材料 · 自动生成申请材料包</div>
+      </div>
+      <div class="header-right">
+        <span class="pill" id="progressPill">已填写 <b>0</b> / 12</span>
+        <a class="back-link" href="index.html">← 返回流程指引</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="chat-wrap">
+  <div class="wrap">
+    <div class="chat" id="chat"></div>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="wrap dock-inner" id="dock"></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    材料在<b>本机浏览器</b>中处理，不会上传到任何服务器。本工具仅生成申请材料草稿，不代你向官方提交。<br>
+    官方提交：<a href="https://sbj.cnipa.gov.cn/" target="_blank" rel="noopener">国家知识产权局·中国商标网上服务系统</a>
+  </div>
+</footer>
+
+<!-- 预览材料包 Modal -->
+<div class="modal" id="modalPreview">
+  <div class="scrim" data-close></div>
+  <div class="modal-box">
+    <div class="modal-head"><h2>申请材料包 · 预览</h2><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body"><div class="doc" id="docPreview"></div></div>
+    <div class="modal-foot">
+      <button class="mini-btn" id="btnDownloadDoc">下载申请书 (Word .rtf)</button>
+      <button class="mini-btn" id="btnDownloadJson">下载数据 (.json)</button>
+      <button class="mini-btn primary" id="btnPrint">打印 / 另存为 PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- 提交指引 Modal -->
+<div class="modal" id="modalGuide">
+  <div class="scrim" data-close></div>
+  <div class="modal-box">
+    <div class="modal-head"><h2>官方提交指引</h2><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body"><div class="doc" id="docGuide"></div></div>
+    <div class="modal-foot"><button class="mini-btn primary" data-close>我知道了</button></div>
+  </div>
+</div>
+
+<!-- 打印区（仅打印时显示） -->
+<div id="printArea"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   对话式材料收集 · 状态机
+   ============================================================ */
+
+/* ---------- 尼斯分类 45 类 ---------- */
+const CLASSES = [
+  "1 化学原料","2 颜料油漆","3 日化用品","4 燃料油脂","5 医药","6 金属材料","7 机械设备",
+  "8 手工器械","9 科学仪器","10 医疗器械","11 照明加热设备","12 运输工具","13 军火烟火",
+  "14 珠宝钟表","15 乐器","16 办公用品","17 橡胶制品","18 皮革皮具","19 建筑材料","20 家具",
+  "21 厨房洁具","22 绳网袋篷","23 纱线丝","24 布料床单","25 服装鞋帽","26 花边饰品","27 地毯席垫",
+  "28 玩具体育","29 食品","30 方便食品","31 新鲜果蔬","32 啤酒饮料","33 酒","34 烟草烟具",
+  "35 广告销售","36 金融保险","37 建筑修理","38 通讯服务","39 运输贮藏","40 材料处理",
+  "41 教育娱乐","42 科研服务","43 餐饮住宿","44 医疗园艺","45 法律安全"
+];
+
+/* ---------- 收集步骤 ---------- */
+const STEPS = [
+  { id:"appType",  label:"申请人类型", q:"请选择申请人类型（这决定需要哪些资格证明）", type:"options",
+    options:[{v:"企业 / 公司",d:"需营业执照"},{v:"个体工商户",d:"需个体户执照"},{v:"个人（自然人）",d:"需身份证+个体户执照"}] },
+  { id:"appName",  label:"申请人名称", q:"请输入申请人名称（须与执照/身份证上的名称完全一致）", type:"text",
+    validate:v=>v.trim().length>=2, err:"名称至少 2 个字，且须与证件一致" },
+  { id:"appId",    label:"证件号码", q:"请输入统一社会信用代码（企业，18位）或身份证号（个人，18位）", type:"text",
+    validate:v=>/^[0-9A-Za-z]{18}$/.test(v.trim()), err:"证件号码应为 18 位（数字/大写字母）" },
+  { id:"address",  label:"注册地址", q:"请输入注册地址 / 通讯地址", type:"text",
+    validate:v=>v.trim().length>=4, err:"地址请填写完整" },
+  { id:"contact",  label:"联系人", q:"请输入联系人姓名", type:"text",
+    validate:v=>v.trim().length>=2, err:"请填写联系人姓名" },
+  { id:"phone",    label:"联系电话", q:"请输入联系电话（11 位手机号）", type:"tel",
+    validate:v=>/^1\d{10}$/.test(v.trim()), err:"请输入正确的 11 位手机号" },
+  { id:"markType", label:"商标类型", q:"您要注册什么类型的商标？", type:"options",
+    options:[{v:"文字商标",d:"纯文字/名称"},{v:"图形商标",d:"纯图形/LOGO"},{v:"组合商标",d:"文字 + 图形"}] },
+  { id:"markName", label:"商标文字", q:"请输入商标名称 / 文字内容（如“稻香村”）", type:"text",
+    validate:v=>v.trim().length>=1, err:"请填写商标文字内容",
+    if:d=>d.markType!=="图形商标" },
+  { id:"logo",     label:"商标图样", q:"请上传商标图样（PNG / JPG，≤2MB，建议方形、清晰、无底色）", type:"file",
+    if:d=>d.markType!=="文字商标" },
+  { id:"classes",  label:"商标类别", q:"请选择要注册的商标类别（可多选，建议先选主类别，再考虑防御类别）", type:"multiselect",
+    min:1, err:"请至少选择一个商标类别" },
+  { id:"goods",    label:"商品/服务项目", q:"请填写各类别下的具体商品/服务项目（用顿号或换行分隔；每类默认含 10 项，超出另计费）", type:"textarea",
+    validate:()=>true, placeholder:"例如：咖啡馆服务、茶馆服务、餐厅；或：软件设计、计算机软件开发" },
+  { id:"agency",   label:"委托代理", q:"您是否委托商标代理机构办理？", type:"options",
+    options:[{v:"否，自行提交",d:"按官方指引在线上系统自助提交"},{v:"是，委托代理",d:"材料包可交给代理机构使用"}] }
+];
+
+const DATA = {};
+let stepIndex = 0;
+let chatting = true;
+
+const chat = document.getElementById("chat");
+const dock = document.getElementById("dock");
+
+/* ---------- 聊天渲染 ---------- */
+function bubble(role, html){
+  const msg = document.createElement("div");
+  msg.className = "msg " + role;
+  if(role!=="sys"){
+    const av = document.createElement("div"); av.className="avatar"; av.textContent="TM"; msg.appendChild(av);
+  }
+  const b = document.createElement("div"); b.className="bubble"; b.innerHTML = html; msg.appendChild(b);
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+  return msg;
+}
+function sysMsg(text, isErr){
+  const m = document.createElement("div");
+  m.className = "msg sys" + (isErr?" err":"");
+  m.innerHTML = `<div class="bubble">${text}</div>`;
+  chat.appendChild(m);
+  chat.scrollTop = chat.scrollHeight;
+}
+function userBubble(label, sub){
+  bubble("me", label + (sub?`<span class="sub">${sub}</span>`:""));
+}
+function logoBubble(dataURL){
+  const m = document.createElement("div"); m.className="msg me";
+  m.innerHTML = `<div class="bubble"><img class="logo-thumb" src="${dataURL}" alt="商标图样"></div>`;
+  chat.appendChild(m); chat.scrollTop = chat.scrollHeight;
+}
+
+/* ---------- 输入面板 ---------- */
+function renderDock(){
+  dock.innerHTML = "";
+  if(!chatting) return;
+  const s = STEPS[stepIndex];
+
+  if(s.type==="options"){
+    const wrap = document.createElement("div"); wrap.className="dock-actions";
+    const chips = document.createElement("div"); chips.className="chips";
+    s.options.forEach(o=>{
+      const c = document.createElement("button"); c.className="chip" + (DATA[s.id]===o.v?" on":"");
+      c.innerHTML = o.v + (o.d?`<span class="d">${o.d}</span>`:"");
+      c.onclick = ()=>{ submit(s.id, o.v); };
+      chips.appendChild(c);
+    });
+    wrap.appendChild(chips); wrap.appendChild(backBtn()); dock.appendChild(wrap);
+    return;
+  }
+  if(s.type==="multiselect"){
+    const arr = Array.isArray(DATA[s.id])?DATA[s.id]:[];
+    const wrap = document.createElement("div"); wrap.className="dock-actions";
+    const grid = document.createElement("div"); grid.className="chip-grid";
+    CLASSES.forEach(c=>{
+      const b = document.createElement("button"); b.className="chip" + (arr.includes(c)?" on":"");
+      b.textContent = c;
+      b.onclick = ()=>{
+        const i = arr.indexOf(c);
+        if(i>=0) arr.splice(i,1); else arr.push(c);
+        b.classList.toggle("on");
+      };
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    const row = document.createElement("div"); row.style.cssText="display:flex;gap:10px;width:100%";
+    const ok = document.createElement("button"); ok.className="send-btn"; ok.textContent = `确认选择（${arr.length} 类）`;
+    ok.onclick = ()=>{
+      if(arr.length < (s.min||1)){ sysMsg(s.err, true); return; }
+      submit(s.id, arr.slice());
+    };
+    row.appendChild(ok); row.appendChild(backBtn()); wrap.appendChild(row);
+    dock.appendChild(wrap);
+    return;
+  }
+  if(s.type==="file"){
+    const wrap = document.createElement("div"); wrap.className="dock-actions";
+    const lab = document.createElement("label"); lab.className="file-btn";
+    lab.innerHTML = "＋ 选择图片文件（PNG / JPG）";
+    const inp = document.createElement("input"); inp.type="file"; inp.accept="image/png,image/jpeg,image/webp"; inp.style.display="none";
+    inp.onchange = ()=>{
+      const f = inp.files && inp.files[0]; if(!f) return;
+      if(!/^image\/(png|jpeg|webp)$/.test(f.type)){ sysMsg("仅支持 PNG / JPG / WebP 图片", true); return; }
+      if(f.size > 2*1024*1024){ sysMsg("图片超过 2MB，请压缩后再上传", true); return; }
+      const fr = new FileReader();
+      fr.onload = ()=>{
+        const img = new Image();
+        img.onload = ()=>{
+          DATA.logo = { dataURL: fr.result, name: f.name, size: f.size, w: img.width, h: img.height };
+          submit(s.id, { name:f.name, w:img.width, h:img.height });
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(f);
+    };
+    lab.appendChild(inp); wrap.appendChild(lab);
+    wrap.appendChild(backBtn()); dock.appendChild(wrap);
+    const h = document.createElement("div"); h.className="hint"; h.textContent="图片仅在本机处理，不会上传。建议 ≥300×300px、方形、白底。";
+    wrap.appendChild(h);
+    return;
+  }
+
+  /* text / tel / textarea */
+  const wrap = document.createElement("div"); wrap.style.cssText="display:flex;gap:10px;width:100%;align-items:flex-end";
+  const el = s.type==="textarea" ? document.createElement("textarea") : document.createElement("input");
+  el.rows = s.type==="textarea" ? 3 : 1;
+  if(s.type!=="textarea") el.type = s.type==="tel" ? "tel" : "text";
+  el.placeholder = s.placeholder || "";
+  el.value = DATA[s.id] || "";
+  const send = document.createElement("button"); send.className="send-btn"; send.textContent="发送";
+  send.onclick = ()=>{ submit(s.id, el.value.trim()); };
+  el.addEventListener("keydown", e=>{
+    if(e.key==="Enter" && s.type!=="textarea"){ e.preventDefault(); send.click(); }
+  });
+  wrap.appendChild(el); wrap.appendChild(send); wrap.appendChild(backBtn());
+  dock.appendChild(wrap);
+  el.focus();
+}
+
+function backBtn(){
+  const b = document.createElement("button"); b.className="back-btn"; b.textContent="← 上一步";
+  b.onclick = ()=>{ if(stepIndex>0){ stepIndex--; const s=STEPS[stepIndex]; delete DATA[s.id];
+      if(s.id==="markName") delete DATA.markName;
+      if(s.id==="logo") delete DATA.logo;
+      ask(); } };
+  return b;
+}
+
+/* ---------- 提交答案 ---------- */
+function submit(id, val){
+  const s = STEPS[stepIndex];
+  if(id!==s.id) return;
+  if(s.validate && !s.validate(val)){ sysMsg(s.err || "请检查后重新填写", true); return; }
+  DATA[id] = val;
+  /* 回显用户回答 */
+  if(id==="logo" && val && val.w){ logoBubble(DATA.logo.dataURL); userBubble(`已上传图样「${val.name}」 ${val.w}×${val.h}px`); }
+  else if(id==="classes"){ userBubble(`已选择 ${val.length} 个类别`, val.join("、")); }
+  else { userBubble(s.type==="options" ? val : val); }
+  stepIndex++;
+  updateProgress();
+  ask();
+}
+
+/* ---------- 主流程 ---------- */
+function ask(){
+  if(stepIndex >= STEPS.length){ complete(); return; }
+  while(stepIndex < STEPS.length && STEPS[stepIndex].if && !STEPS[stepIndex].if(DATA)){
+    if(STEPS[stepIndex].id==="markName") delete DATA.markName;
+    if(STEPS[stepIndex].id==="logo") delete DATA.logo;
+    stepIndex++;
+  }
+  if(stepIndex >= STEPS.length){ complete(); return; }
+  const s = STEPS[stepIndex];
+  const have = DATA[s.id]!==undefined && DATA[s.id]!==null && DATA[s.id]!=="";
+  bubble("ai", `<b>${s.label}</b><br>${s.q}${have?"（已填写，可直接修改后发送）":""}`);
+  renderDock();
+  updateProgress();
+}
+
+function complete(){
+  chatting = false;
+  bubble("ai", `材料已全部收集完成 🎉 共 <b>${Object.keys(DATA).length}</b> 项。`);
+  const m = document.createElement("div"); m.className="msg actions";
+  m.innerHTML = `<div class="bubble"><b>接下来可以：</b>
+    <div class="act-row">
+      <button class="mini-btn primary" id="aPreview">预览 / 打印材料包</button>
+      <button class="mini-btn" id="aDoc">下载申请书 (.rtf)</button>
+      <button class="mini-btn" id="aJson">下载数据 (.json)</button>
+      <button class="mini-btn ghost" id="aGuide">官方提交指引</button>
+      <button class="mini-btn ghost" id="aReset">重新填写</button>
+    </div></div>`;
+  chat.appendChild(m); chat.scrollTop = chat.scrollHeight;
+  document.getElementById("aPreview").onclick = openPreview;
+  document.getElementById("aDoc").onclick = ()=>downloadRtf();
+  document.getElementById("aJson").onclick = ()=>downloadJson();
+  document.getElementById("aGuide").onclick = openGuide;
+  document.getElementById("aReset").onclick = resetAll;
+  dock.innerHTML = "";
+  updateProgress();
+}
+
+function resetAll(){
+  for(const k in DATA) delete DATA[k];
+  chat.innerHTML = ""; stepIndex = 0; chatting = true;
+  bubble("ai", `好的，我们重新开始。请回答下面的问题。`);
+  ask();
+}
+
+function updateProgress(){
+  const done = Object.keys(DATA).filter(k=>DATA[k]!==undefined && DATA[k]!==null && DATA[k]!=="").length;
+  document.getElementById("progressPill").innerHTML = `已填写 <b>${done}</b> / 12`;
+}
+
+/* ============================================================
+   材料包生成
+   ============================================================ */
+function fmtData(){
+  const t = DATA.markType || "—";
+  const cls = Array.isArray(DATA.classes) ? DATA.classes : [];
+  return {
+    appType: DATA.appType||"—", appName: DATA.appName||"—", appId: DATA.appId||"—",
+    address: DATA.address||"—", contact: DATA.contact||"—", phone: DATA.phone||"—",
+    markType: t, markName: DATA.markName||"—", logo: DATA.logo||null,
+    classes: cls, goods: DATA.goods||"—", agency: DATA.agency||"—"
+  };
+}
+
+function buildDocHTML(){
+  const d = fmtData();
+  const clsBadges = d.classes.map(c=>`<span class="badge">${c}</span>`).join(" ") || "—";
+  return `
+    <h3>一、申请人信息</h3>
+    <div class="row"><div class="k">申请人类型</div><div class="v">${d.appType}</div></div>
+    <div class="row"><div class="k">申请人名称</div><div class="v">${d.appName}</div></div>
+    <div class="row"><div class="k">证件号码</div><div class="v">${d.appId}</div></div>
+    <div class="row"><div class="k">注册/通讯地址</div><div class="v">${d.address}</div></div>
+    <div class="row"><div class="k">联系人</div><div class="v">${d.contact}</div></div>
+    <div class="row"><div class="k">联系电话</div><div class="v">${d.phone}</div></div>
+    <h3>二、商标信息</h3>
+    <div class="row"><div class="k">商标类型</div><div class="v">${d.markType}</div></div>
+    ${d.markType!=="图形商标" ? `<div class="row"><div class="k">商标文字</div><div class="v">${d.markName}</div></div>` : ""}
+    ${d.logo ? `<div class="row"><div class="k">商标图样</div><div class="v"><img class="logo" src="${d.logo.dataURL}" alt="图样">（${d.logo.name}，${d.logo.w}×${d.logo.h}px）</div></div>` : ""}
+    <h3>三、注册类别与项目</h3>
+    <div class="row"><div class="k">商标类别</div><div class="v">${clsBadges}</div></div>
+    <div class="row"><div class="k">商品/服务项目</div><div class="v">${String(d.goods).replace(/\n/g,"<br>")}</div></div>
+    <div class="row"><div class="k">办理方式</div><div class="v">${d.agency}</div></div>
+    <div class="check">
+      <b>⚠️ 提交前请核对：</b>
+      <ul>
+        <li>申请人名称与营业执照/身份证<b>完全一致</b>，证件号码 18 位无误；</li>
+        <li>商标图样<b>清晰、符合规格</b>（建议 ≥300×300px、方形、白底/透明底）；</li>
+        <li>类别与商品/服务项目<b>一一对应</b>，超出每类 10 项将产生额外费用；</li>
+        <li>本材料包为<b>填写草稿</b>，请自行登录官方系统提交，本工具不代提交。</li>
+      </ul>
+    </div>
+    <p style="color:var(--ink-faint);font-size:11.5px;margin-top:14px">生成时间：${new Date().toLocaleString("zh-CN")} ｜ 商标注册助手 · 本材料仅本机生成</p>`;
+}
+
+/* ---------- 预览 / 打印 ---------- */
+function openPreview(){
+  document.getElementById("docPreview").innerHTML = buildDocHTML();
+  document.getElementById("modalPreview").classList.add("open");
+}
+function openGuide(){
+  document.getElementById("docGuide").innerHTML = `
+    <h3>如何提交你的申请</h3>
+    <p>本工具生成的<b>是填写草稿</b>，最终需在官方系统完成提交：</p>
+    <div class="check">
+      <ul>
+        <li><b>① 准备</b>：营业执照/身份证、图样电子版、本材料包内容；</li>
+        <li><b>② 注册登录</b>：访问「中国商标网上服务系统」并完成实名注册/登录；</li>
+        <li><b>③ 在线填写</b>：新建「商标注册申请」，按本材料包内容逐项填写；</li>
+        <li><b>④ 上传图样</b>：上传符合规格的商标图样；</li>
+        <li><b>⑤ 缴费</b>：在线缴纳官方规费（约 ¥300/类，超项另计，以官方为准）；</li>
+        <li><b>⑥ 提交</b>：提交后获取申请号，等待形式审查（约1个月）与实质审查（约6–9个月）。</li>
+        <li><b>委托代理</b>：若选择委托代理，可将本材料包（含 .json 数据）直接交给代理机构。</li>
+      </ul>
+    </div>
+    <p style="margin-top:10px">官方入口：<b>国家知识产权局 · 中国商标网上服务系统</b>（https://sbj.cnipa.gov.cn/）</p>`;
+  document.getElementById("modalGuide").classList.add("open");
+}
+document.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click", ()=>{
+  el.closest(".modal").classList.remove("open");
+}));
+document.getElementById("btnPrint").onclick = ()=>{
+  document.getElementById("printArea").innerHTML =
+    `<div style="font-family:SimSun,serif;padding:24px;max-width:680px;margin:0 auto">
+       <h2 style="text-align:center;font-size:20px;margin-bottom:6px">商标注册申请 · 材料汇总</h2>
+       <p style="text-align:center;color:#666;font-size:12px;margin-bottom:16px">（草稿参考，请以官方在线表单为准）</p>
+       <div style="border:1px solid #999;padding:16px;border-radius:6px">${buildDocHTML()}</div>
+     </div>`;
+  window.print();
+};
+
+/* ---------- 下载 RTF（可在 Word / WPS 打开） ---------- */
+function rtfEscape(s){
+  let out = "";
+  s = String(s);
+  for(let i=0;i<s.length;i++){
+    const c = s.charCodeAt(i);
+    if(c<128){
+      if(c===92||c===123||c===125) out += "\\" + String.fromCharCode(c);
+      else out += String.fromCharCode(c);
+    }else{
+      const v = c>32767 ? c-65536 : c;
+      out += "\\u" + v + "?";
+    }
+  }
+  return out;
+}
+function buildRtfString(){
+  const d = fmtData();
+  const L = (t, v)=> "\\b "+rtfEscape(t)+"\\b0  "+rtfEscape(v)+"\\par";
+  const H = t=> "\\par\\b "+rtfEscape(t)+"\\b0\\par";
+  let body = "";
+  body += H("商标注册申请 · 材料汇总（草稿参考）");
+  body += "\\par";
+  body += H("一、申请人信息");
+  body += L("申请人类型：", d.appType);
+  body += L("申请人名称：", d.appName);
+  body += L("证件号码：", d.appId);
+  body += L("注册/通讯地址：", d.address);
+  body += L("联系人：", d.contact);
+  body += L("联系电话：", d.phone);
+  body += H("二、商标信息");
+  body += L("商标类型：", d.markType);
+  if(d.markType!=="图形商标") body += L("商标文字：", d.markName);
+  body += L("商标图样：", d.logo ? d.logo.name + "（"+d.logo.w+"x"+d.logo.h+"px）" : "—");
+  body += H("三、注册类别与项目");
+  body += L("商标类别：", d.classes.join("、"));
+  body += L("商品/服务项目：", d.goods);
+  body += L("办理方式：", d.agency);
+  body += "\\par\\b 提交前核对：\\b0 申请人名称与证件一致；图样清晰符合规格；类别与项目对应；本材料为草稿，需自行登录官方系统提交。\\par";
+  body += "\\par 生成时间：" + rtfEscape(new Date().toLocaleString("zh-CN")) + "（商标注册助手生成）";
+  return "{\\rtf1\\ansi\\ansicpg936\\deff0{\\fonttbl{\\f0 SimSun;}}\\f0\\fs24 " + body + "}";
+}
+function downloadRtf(){
+  download("商标注册申请材料汇总.rtf", buildRtfString(), "application/rtf");
+}
+function buildJsonString(){
+  return JSON.stringify(fmtData(), null, 2);
+}
+function downloadJson(){
+  download("商标注册申请数据.json", buildJsonString(), "application/json");
+}
+function download(name, content, mime){
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+}
+
+/* ---------- 启动 ---------- */
+bubble("ai", `你好！我是<b>商标注册材料收集助手</b>。我会像聊天一样，一次问一项，帮你把申请商标所需的材料逐项准备好，最后生成可下载的<b>申请材料包</b>。<br><br>共 12 项，预计 2 分钟完成。现在开始 👇`);
+ask();
+</script>
+</body>
+</html>
